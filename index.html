@@ -157,7 +157,8 @@
       display: none;
     }
 
-    #printRelatorioCapContainer {
+    #printRelatorioCapContainer,
+    #printRelatorioGeralContainer {
       display: none;
     }
 
@@ -191,6 +192,41 @@
         box-sizing: border-box !important;
         padding: 0 !important;
         margin: 0 !important;
+      }
+
+      /* IMPRESSÃO RELATÓRIO GERAL - PAISAGEM, MULTI-PÁGINA (10 ROTAS POR PÁGINA) */
+      html, body.imprimindo-geral {
+        width: 100% !important;
+        height: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.imprimindo-geral > div:not(#printRelatorioGeralContainer) {
+        display: none !important;
+      }
+      body.imprimindo-geral #printRelatorioGeralContainer {
+        display: block !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.imprimindo-geral .geral-report-page {
+        width: 100% !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      body.imprimindo-geral .geral-report-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
     }
 
@@ -260,7 +296,7 @@
       }
     }
 
-    /* ESTILOS IDÊNTICOS À IMAGEM DO RELATÓRIO CAP */
+    /* ESTILOS IDÊNTICOS À IMAGEM DO RELATÓRIO CAP E GERAL */
     .report-container {
       width: 100%;
       height: 100%;
@@ -478,6 +514,36 @@
     </div>
   </div>
 
+  <!-- MODAL FLUTUANTE DE RELATÓRIOS -->
+  <div id="modalRelatorios" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-[#1e3f8f] to-[#173376] text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wide">Relatórios</h3>
+            <p class="text-[11px] text-blue-200 font-medium">Selecione o modelo para impressão</p>
+          </div>
+        </div>
+        <button type="button" onclick="fecharModalRelatorios()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold transition cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 flex flex-col gap-3">
+        <button type="button" onclick="fecharModalRelatorios(); imprimirRelatorioCap();" class="w-full py-3.5 px-4 rounded-xl bg-[#173376] hover:bg-blue-900 text-white font-extrabold text-sm uppercase tracking-wider shadow-md transition cursor-pointer flex items-center justify-between">
+          <span>CAPITAL</span>
+          <span class="text-[10px] font-semibold bg-white/15 px-2 py-0.5 rounded">Rotas 401–416 (1 pág.)</span>
+        </button>
+        <button type="button" onclick="fecharModalRelatorios(); imprimirRelatorioGeral();" class="w-full py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm uppercase tracking-wider shadow-md transition cursor-pointer flex items-center justify-between">
+          <span>GERAL</span>
+          <span class="text-[10px] font-semibold bg-white/15 px-2 py-0.5 rounded">Todas as rotas</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DE ERRO -->
   <div id="errorModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border-2 border-red-500 w-full max-w-md p-6 flex flex-col items-center text-center gap-4">
@@ -620,12 +686,12 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- BOTÃO RELATÓRIO CAP TSSA01 -->
-        <button type="button" onclick="imprimirRelatorioCap()" class="h-9 px-3 rounded-lg bg-[#173376] hover:bg-blue-900 text-white text-xs font-extrabold uppercase tracking-wide transition cursor-pointer shadow-sm flex items-center gap-1.5" title="Imprimir Relatório CAP TSSA01">
+        <!-- BOTÃO RELATÓRIOS (ABRE MODAL FLUTUANTE COM CAPITAL E GERAL) -->
+        <button type="button" onclick="abrirModalRelatorios()" class="h-9 px-4 rounded-lg bg-[#173376] hover:bg-blue-900 text-white text-xs font-extrabold uppercase tracking-wide transition cursor-pointer shadow-sm flex items-center gap-1.5" title="Abrir menu de relatórios para impressão">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
           </svg>
-          RELATÓRIO CAP. TSSA01
+          RELATÓRIOS
         </button>
       </div>
     </header>
@@ -772,6 +838,9 @@
     </div>
   </div>
 
+  <!-- RELATÓRIO GERAL (TODAS AS ROTAS, PAGINADO 5x2 POR FOLHA) -->
+  <div id="printRelatorioGeralContainer"></div>
+
   <script>
     const CONFIG_TAGS = {
       loja: ['FILIAL', 'LOJA', 'COD_FILIAL', 'DESTINO', 'CLIENTE', 'NOME_LOJA', 'PEDIDO_CD'],
@@ -801,6 +870,18 @@
       p3: { campo: 'rota', asc: true },
       p4: { campo: 'loja', asc: true }
     };
+
+    function abrirModalRelatorios() {
+      if (!painelLiberado || todasLojasCdGlobal.length === 0) {
+        mostrarErro('Por favor, carregue um arquivo XML válido primeiro para gerar os relatórios.');
+        return;
+      }
+      document.getElementById('modalRelatorios').classList.remove('hidden');
+    }
+
+    function fecharModalRelatorios() {
+      document.getElementById('modalRelatorios').classList.add('hidden');
+    }
 
     function calcularDataDoPedido(pedidoStr) {
       if (!pedidoStr) return null;
@@ -963,6 +1044,7 @@
       if (e.target === document.getElementById('modalLoja')) fecharModalLoja();
       if (e.target === document.getElementById('modalCaixas')) fecharModalCaixas();
       if (e.target === document.getElementById('errorModal')) fecharModalErro();
+      if (e.target === document.getElementById('modalRelatorios')) fecharModalRelatorios();
     });
 
     function alternarOrdenacao(painel, campo) {
@@ -1193,6 +1275,7 @@
                     renderizarPainel3();
                     renderizarPainel4();
                     atualizarRelatorioCapDinamico(pedidoStr, dataFinal);
+                    atualizarRelatorioGeralDinamico(pedidoStr, dataFinal);
 
                     atualizarProgressoVisual(100, 'Concluído!');
                     setTimeout(() => {
@@ -1513,6 +1596,104 @@
       });
     }
 
+    function atualizarRelatorioGeralDinamico(pedidoStr, dataStr) {
+      const container = document.getElementById('printRelatorioGeralContainer');
+      container.innerHTML = '';
+
+      const mapaCaixasTermo = new Map();
+      resumoLojasGlobal.forEach(l => {
+        mapaCaixasTermo.set(l.loja, l.totalCaixas);
+      });
+
+      const mapaRotas = new Map();
+      todasLojasCdGlobal.forEach(item => {
+        const r = String(item.rota).trim() || 'SEM ROTA';
+        if (!mapaRotas.has(r)) mapaRotas.set(r, []);
+        mapaRotas.get(r).push({
+          loja: item.loja,
+          caixas: mapaCaixasTermo.has(item.loja) ? mapaCaixasTermo.get(item.loja) : 0
+        });
+      });
+
+      const rotasOrdenadas = Array.from(mapaRotas.keys()).sort((a, b) =>
+        a.localeCompare(b, 'pt-BR', { numeric: true })
+      );
+
+      const POR_PAGINA = 10;
+      const totalPaginas = Math.ceil(rotasOrdenadas.length / POR_PAGINA);
+
+      for (let p = 0; p < totalPaginas; p++) {
+        const fatiaRotas = rotasOrdenadas.slice(p * POR_PAGINA, (p + 1) * POR_PAGINA);
+
+        let maxLojas = 12;
+        fatiaRotas.forEach(r => {
+          const qtd = mapaRotas.get(r).length;
+          if (qtd > maxLojas) maxLojas = qtd;
+        });
+
+        const isCompacto = maxLojas > 14;
+        const isSuperCompacto = maxLojas > 18;
+        const fontSizeStyle = isSuperCompacto ? 'font-size: 6.5px; line-height: 1;' : (isCompacto ? 'font-size: 7px; line-height: 1.05;' : '');
+        const signHeightStyle = isSuperCompacto ? 'height: 14px;' : (isCompacto ? 'height: 16px;' : 'height: 20px;');
+
+        let cardsHtml = '';
+        fatiaRotas.forEach(rota => {
+          const lojas = mapaRotas.get(rota).sort((a, b) =>
+            String(a.loja).localeCompare(String(b.loja), 'pt-BR', { numeric: true })
+          );
+          const totalLinhas = Math.max(12, lojas.length);
+          let linhasHtml = '';
+
+          for (let i = 0; i < totalLinhas; i++) {
+            if (i < lojas.length) {
+              linhasHtml += `
+                <tr style="${fontSizeStyle}">
+                  <td>${lojas[i].loja}</td>
+                  <td>${lojas[i].caixas}</td>
+                  <td></td>
+                </tr>`;
+            } else {
+              linhasHtml += `
+                <tr style="${fontSizeStyle}">
+                  <td>&nbsp;</td>
+                  <td></td>
+                  <td></td>
+                </tr>`;
+            }
+          }
+
+          cardsHtml += `
+            <div class="route-table-box">
+              <div class="route-header">${rota.toUpperCase().startsWith('ROTA') ? rota : 'ROTA ' + rota}</div>
+              <table class="report-table" style="${fontSizeStyle}">
+                <thead>
+                  <tr style="${fontSizeStyle}">
+                    <th class="col-filial">FILIAL</th>
+                    <th class="col-caixas">CAIXAS</th>
+                    <th class="col-obs">OBSERVAÇÃO</th>
+                  </tr>
+                </thead>
+                <tbody>${linhasHtml}</tbody>
+              </table>
+              <div class="signature-box">
+                Ass. Responsável
+                <div class="signature-line" style="${signHeightStyle}"></div>
+              </div>
+            </div>`;
+        });
+
+        const pageHtml = `
+          <div class="report-container geral-report-page">
+            <div class="capital-title">TODAS AS ROTAS — PÁGINA ${p + 1}/${totalPaginas}</div>
+            <div class="report-header-box">TERMO SSA DIA ${dataStr || 'N/D'} – ${pedidoStr}</div>
+            <div class="report-grid">${cardsHtml}</div>
+            <div class="doc-footer">FARMÁCIAS PAGUE MENOS — DOCUMENTO DE USO INTERNO</div>
+          </div>`;
+
+        container.insertAdjacentHTML('beforeend', pageHtml);
+      }
+    }
+
     function imprimirRelatorioCap() {
       if (!painelLiberado || todasLojasCdGlobal.length === 0) {
         mostrarErro('Por favor, carregue um arquivo XML válido primeiro para gerar o relatório CAP.');
@@ -1522,6 +1703,18 @@
       window.print();
       setTimeout(() => {
         document.body.classList.remove('imprimindo-cap');
+      }, 500);
+    }
+
+    function imprimirRelatorioGeral() {
+      if (!painelLiberado || todasLojasCdGlobal.length === 0) {
+        mostrarErro('Por favor, carregue um arquivo XML válido primeiro para gerar o relatório GERAL.');
+        return;
+      }
+      document.body.classList.add('imprimindo-geral');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('imprimindo-geral');
       }, 500);
     }
 
